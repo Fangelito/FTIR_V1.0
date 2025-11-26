@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buscador de Bandas FTIR de Suelos</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #ffffff;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --danger: #b91c1c;
+      --success: #15803d;
+      --radius-lg: 16px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1e293b, #020617 60%);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: linear-gradient(145deg, #ffffff, #f8fafc);
+      border-radius: 24px;
+      box-shadow:
+        0 18px 45px rgba(15, 23, 42, 0.45),
+        0 0 0 1px rgba(148, 163, 184, 0.3);
+      padding: 24px 24px 28px;
+    }
+
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #0f172a;
+    }
+
+    .title-pill {
+      font-size: 0.8rem;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .title-block p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      max-width: 480px;
+    }
+
+    .badge-block {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 4px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .badge-block span {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+    }
+
+    .badge-block span strong {
+      color: var(--primary);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .controls {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .field label span {
+      font-weight: 500;
+      color: #0f172a;
+    }
+
+    .field input,
+    .field select {
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+      background-color: #ffffff;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+      background-color: #f9fafb;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 7px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s, box-shadow 0.15s, transform 0.05s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5f5;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .status-count {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .status-msg {
+      font-style: italic;
+    }
+
+    .table-wrapper {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background-color: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    thead {
+      background: #f8fafc;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    th,
+    td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    th {
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f9fafb;
+    }
+
+    tbody tr:hover {
+      background: #eff6ff;
+    }
+
+    .wavenumber {
+      font-variant-numeric: tabular-nums;
+      font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: #eff6ff;
+      color: #1d4ed8;
+      margin-top: 2px;
+    }
+
+    .col-ref {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .empty-row {
+      text-align: center;
+      font-style: italic;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="title-block">
+        <h1>
+          Buscador de Bandas FTIR de Suelos
+          <span class="title-pill">Suelos · FTIR · Referencias reales</span>
+        </h1>
+        <p>
+          Introduce un rango de número de onda, filtra por tipo (orgánica/mineral) y usa la búsqueda
+          por texto para localizar rápidamente bandas FTIR típicas de suelos.
+        </p>
+      </div>
+      <div class="badge-block">
+        <span><strong>Tip:</strong> busca “Caolinita”, “C=O”, “CO₃”, “Si–O”…</span>
+        <span id="total-bands-badge"></span>
+      </div>
+    </header>
+
+    <section class="controls">
+      <div class="field">
+        <label>
+          <span>Mín (cm⁻¹)</span>
+          <small>opcional</small>
+        </label>
+        <input type="number" id="min" placeholder="ej. 1600" />
+      </div>
+      <div class="field">
+        <label>
+          <span>Máx (cm⁻¹)</span>
+          <small>opcional</small>
+        </label>
+        <input type="number" id="max" placeholder="ej. 1700" />
+      </div>
+      <div class="field">
+        <label>
+          <span>Tipo de banda</span>
+          <small>filtro</small>
+        </label>
+        <select id="type-filter">
+          <option value="Todas">Todas</option>
+          <option value="Orgánica">Orgánica</option>
+          <option value="Mineral">Mineral</option>
+        </select>
+      </div>
+      <div class="buttons">
+        <button class="btn btn-primary" id="btn-search-range">Buscar por rango</button>
+        <button class="btn btn-secondary" id="btn-clear">Limpiar filtros</button>
+      </div>
+    </section>
+
+    <section class="controls" style="margin-top:-6px; margin-bottom: 10px;">
+      <div class="field" style="grid-column: span 3;">
+        <label>
+          <span>Búsqueda por texto</span>
+          <small>grupo funcional, compuesto o referencia</small>
+        </label>
+        <input
+          type="text"
+          id="text-query"
+          placeholder="Ej.: 'Caolinita', 'C=O', 'lignina', 'Si–O', 'calcita', 'Senesi'"
+        />
+      </div>
+      <div class="buttons">
+        <button class="btn btn-secondary" id="btn-search-text">Buscar texto</button>
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <div class="status-count" id="status-count"></div>
+      <div class="status-msg" id="status-msg"></div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Nº onda (cm⁻¹)</th>
+            <th>Asignación vibracional</th>
+            <th>Compuesto / clase</th>
+            <th>Referencia</th>
+          </tr>
+        </thead>
+        <tbody id="results-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const bands = [
+      { min: 3695, max: 3695, type: "Mineral", wavenumber: "3695", assignment: "Estiramiento O–H (hidroxilo superficial interno)", compound: "Caolinita (arcilla 1:1)", reference: "Peng et al., 2020" },
+      { min: 3670, max: 3670, type: "Mineral", wavenumber: "3670", assignment: "Estiramiento O–H (hidroxilo superficial interno)", compound: "Caolinita", reference: "Peng et al., 2020" },
+      { min: 3650, max: 3650, type: "Mineral", wavenumber: "3650", assignment: "Estiramiento O–H (superficie interna)", compound: "Caolinita", reference: "Peng et al., 2020" },
+      { min: 3620, max: 3620, type: "Mineral", wavenumber: "3620", assignment: "Estiramiento O–H (hidroxilo interno estructural)", compound: "Caolinita", reference: "Peng et al., 2020" },
+      { min: 3450, max: 3300, type: "Orgánica", wavenumber: "3450–3300", assignment: "Estiramiento O–H (puentes de H) y N–H", compound: "Agua adsorbida, grupos OH en SOM", reference: "Senesi et al., 2003" },
+      { min: 3416, max: 3416, type: "Mineral", wavenumber: "3416", assignment: "Estiramiento O–H de H₂O adsorbida/superficial", compound: "Goethita (α-FeOOH)", reference: "Bantignies et al., 1998" },
+      { min: 3133, max: 3133, type: "Mineral", wavenumber: "3133", assignment: "Estiramiento O–H asociado a Fe–OH", compound: "Goethita", reference: "Bantignies et al., 1998" },
+      { min: 3000, max: 2800, type: "Orgánica", wavenumber: "3000–2800", assignment: "Estiramientos C–H (CH₂, CH₃) alifáticos", compound: "Lípidos, ceras, fracción alifática de SOM", reference: "Piccolo et al., 1992" },
+      { min: 2925, max: 2925, type: "Orgánica", wavenumber: "2925", assignment: "Estiramiento C–H asimétrico de CH₂", compound: "Cadenas alifáticas largas", reference: "Reddy et al., 2018" },
+      { min: 2850, max: 2850, type: "Orgánica", wavenumber: "2850", assignment: "Estiramiento C–H simétrico de CH₂", compound: "Cadenas alifáticas en SOM", reference: "Reddy et al., 2018" },
+      { min: 3110, max: 3000, type: "Orgánica", wavenumber: "3110–3000", assignment: "Estiramiento C–H aromático", compound: "Núcleos aromáticos (lignina, humina)", reference: "Nguyen et al., 1991" },
+      { min: 1796, max: 1796, type: "Mineral", wavenumber: "1796", assignment: "Sobretono 2ν₃ de CO₃²⁻", compound: "Calcita (CaCO₃)", reference: "Tkachenko & Niedzielski, 2022" },
+      { min: 1765, max: 1700, type: "Orgánica", wavenumber: "1765–1700", assignment: "Estiramiento C=O (ésteres, ácidos, cetonas)", compound: "Grupos carbonilo en SOM", reference: "Tatzber et al., 2007" },
+      { min: 1720, max: 1720, type: "Orgánica", wavenumber: "1720", assignment: "C=O de ácido carboxílico", compound: "Ácidos húmicos y fulvos", reference: "Senesi et al., 2003" },
+      { min: 1710, max: 1710, type: "Orgánica", wavenumber: "1710", assignment: "C=O de ácido orgánico libre", compound: "Ácidos orgánicos no asociados", reference: "Sánchez-Monedero et al., 2002" },
+      { min: 1700, max: 1700, type: "Orgánica", wavenumber: "1700", assignment: "C=O (ácidos, cetonas conjugadas, aldehídos)", compound: "Fracción humificada", reference: "Tatzber et al., 2007" },
+      { min: 1660, max: 1630, type: "Orgánica", wavenumber: "1660–1630", assignment: "Amida I (C=O de amidas, proteínas)", compound: "Proteínas, péptidos en SOM", reference: "Fernández-Getino et al., 2010" },
+      { min: 1650, max: 1600, type: "Orgánica", wavenumber: "1650–1600", assignment: "C=C aromático / estiramiento asim. COO⁻", compound: "Huminas, carboxilatos", reference: "Solomon et al., 2007" },
+      { min: 1650, max: 1650, type: "Orgánica", wavenumber: "1650", assignment: "C=O tipo quinona", compound: "Grupos quinónicos en sustancias húmicas", reference: "Senesi et al., 1996" },
+      { min: 1630, max: 1630, type: "Mineral", wavenumber: "1630", assignment: "Flexión H–O–H (agua)", compound: "Agua interlaminar en arcillas", reference: "Madejová et al., 2002" },
+      { min: 1595, max: 1595, type: "Orgánica", wavenumber: "1595", assignment: "Vibración esquelética C=C aromática", compound: "Lignina (anillos S/G)", reference: "SCRI (Owen), 1997" },
+      { min: 1570, max: 1570, type: "Orgánica", wavenumber: "1570", assignment: "Amida II (δ N–H, ν C–N) / C–H aromático", compound: "Proteínas y anillos aromáticos", reference: "Ascough et al., 2011" },
+      { min: 1550, max: 1500, type: "Orgánica", wavenumber: "1550–1500", assignment: "C=C aromáticos (esqueleto bencénico)", compound: "Sustancias húmicas aromáticas", reference: "Tatzber et al., 2007" },
+      { min: 1510, max: 1510, type: "Orgánica", wavenumber: "1510", assignment: "Vibración del anillo aromático", compound: "Lignina (unidad guayacilo)", reference: "SCRI (Owen), 1997" },
+      { min: 1460, max: 1460, type: "Orgánica", wavenumber: "1460", assignment: "Deformaciones C–H (CH₂, CH₃)", compound: "Alifáticos en SOM", reference: "Latika et al., 2023" },
+      { min: 1450, max: 1425, type: "Mineral", wavenumber: "1450–1425", assignment: "Estiramiento asimétrico CO₃²⁻ (ν₃)", compound: "Carbonatos (calcita, dolomita)", reference: "Reig, 2002" },
+      { min: 1410, max: 1410, type: "Orgánica", wavenumber: "1410", assignment: "Deformación O–H fenólica / C–O aromático", compound: "Fenoles en ácidos húmicos", reference: "Olk et al., 2000" },
+      { min: 1384, max: 1384, type: "Mineral", wavenumber: "1384", assignment: "Estiramiento N–O", compound: "Ión nitrato (NO₃⁻)", reference: "Parikh et al., 2014" },
+      { min: 1380, max: 1380, type: "Orgánica", wavenumber: "1380", assignment: "Estiramiento simétrico COO⁻", compound: "Sales de carboxilato (humatos)", reference: "Ellerbrock et al., 1999" },
+      { min: 1350, max: 1315, type: "Orgánica", wavenumber: "1350–1315", assignment: "Estiramiento C–O de ésteres", compound: "Ésteres grasos, cutina", reference: "Tatzber et al., 2007" },
+      { min: 1330, max: 1330, type: "Orgánica", wavenumber: "1330", assignment: "C–O aromático (fenoles metoxilados)", compound: "Lignina condensada", reference: "SCRI (Owen), 1997" },
+      { min: 1280, max: 1200, type: "Orgánica", wavenumber: "1280–1200", assignment: "C–O (ácidos, éteres) + deformación O–H", compound: "Ácidos carboxílicos y fenoles", reference: "Vergnoux et al., 2011" },
+      { min: 1260, max: 1260, type: "Orgánica", wavenumber: "1260", assignment: "C–O aromático (unidad guayacol)", compound: "Lignina", reference: "Cui et al., 2023" },
+      { min: 1164, max: 1164, type: "Orgánica", wavenumber: "1164", assignment: "Estiramiento asimétrico C–O–C", compound: "Celulosa (enlace β-1,4)", reference: "Adapa et al., 2010" },
+      { min: 1160, max: 1000, type: "Orgánica", wavenumber: "1160–1000", assignment: "C–O, C–O–C (polisacáridos) y Si–O", compound: "Carbohidratos y aluminosilicatos", reference: "Olk et al., 2000" },
+      { min: 1037, max: 1037, type: "Orgánica", wavenumber: "1037", assignment: "C–O primario (anillos de azúcar)", compound: "Celulosa, hemicelulosa", reference: "Latika et al., 2023" },
+      { min: 898, max: 898, type: "Orgánica", wavenumber: "898", assignment: "Vibración glucosídica fuera del plano", compound: "Celulosa amorfa", reference: "Latika et al., 2023" },
+      { min: 1120, max: 950, type: "Mineral", wavenumber: "1120–950", assignment: "Estiramiento Si–O (red tetraédrica 1:1)", compound: "Caolinita, halloysita", reference: "Madejová, 2003" },
+      { min: 1050, max: 1030, type: "Mineral", wavenumber: "1050–1030", assignment: "Estiramiento Si–O (2:1)", compound: "Montmorillonita, illita", reference: "Madejová, 2003" },
+      { min: 1082, max: 1082, type: "Mineral", wavenumber: "1082", assignment: "Estiramiento Si–O intenso", compound: "Cuarzo (SiO₂)", reference: "Tkachenko & Niedzielski, 2022" },
+      { min: 1005, max: 980, type: "Mineral", wavenumber: "1005–980", assignment: "Estiramiento P–O (ν₃ asim.)", compound: "Fosfatos (apatita, fosfatos adsorbidos)", reference: "Tkachenko & Niedzielski, 2022" },
+      { min: 975, max: 900, type: "Orgánica", wavenumber: "975–900", assignment: "Flexión fuera del plano C–H aromático", compound: "Aromáticos policíclicos, lignina", reference: "Cécillon et al., 2012" },
+      { min: 940, max: 940, type: "Mineral", wavenumber: "940", assignment: "Si–O–Si (vibración de puente)", compound: "Caolinita", reference: "Balan et al., 2001" },
+      { min: 918, max: 915, type: "Mineral", wavenumber: "918–915", assignment: "Deformación Al₂OH", compound: "Caolinita / Illita", reference: "Madejová et al., 2002" },
+      { min: 896, max: 795, type: "Mineral", wavenumber: "896–795", assignment: "Deformaciones de OH (δ-OH, γ-OH)", compound: "Goethita", reference: "Bantignies et al., 1998" },
+      { min: 875, max: 875, type: "Mineral", wavenumber: "875", assignment: "Flexión fuera del plano CO₃ (ν₂)", compound: "Calcita (CaCO₃)", reference: "Reig, 2002" },
+      { min: 845, max: 845, type: "Mineral", wavenumber: "845", assignment: "Deformación OH (Al–Mg–OH)", compound: "Montmorillonita", reference: "Frost et al., 2000" },
+      { min: 818, max: 818, type: "Mineral", wavenumber: "818", assignment: "Deformación Fe³⁺–OH–Fe³⁺", compound: "Nontronita / glauconita", reference: "Tkachenko & Niedzielski, 2022" },
+      { min: 798, max: 779, type: "Mineral", wavenumber: "798–779", assignment: "Estiramiento/def. Si–O (doblete)", compound: "Cuarzo", reference: "Reig, 2002" },
+      { min: 730, max: 712, type: "Mineral", wavenumber: "730–712", assignment: "Deformación planar CO₃²⁻ (ν₄)", compound: "Calcita (~712), dolomita (~730)", reference: "Tkachenko & Niedzielski, 2022" },
+      { min: 694, max: 694, type: "Mineral", wavenumber: "694", assignment: "Vibración de torsión/rocking Si–O", compound: "Cuarzo", reference: "Tkachenko & Niedzielski, 2022" },
+      { min: 676, max: 676, type: "Mineral", wavenumber: "676", assignment: "Deformación OH (Fe₂–OH)", compound: "Nontronita", reference: "Madejová et al., 2002" },
+      { min: 634, max: 539, type: "Mineral", wavenumber: "634–539", assignment: "Deformaciones O–P–O", compound: "Fosfatos (apatita)", reference: "Tkachenko & Niedzielski, 2022" },
+      { min: 564, max: 459, type: "Mineral", wavenumber: "564–459", assignment: "Vibraciones de red Si–O", compound: "Silicatos (arcillas, cuarzo)", reference: "Tkachenko & Niedzielski, 2022" },
+      { min: 540, max: 540, type: "Mineral", wavenumber: "540", assignment: "Estiramiento Fe–O", compound: "Hematita (Fe₂O₃)", reference: "Parikh et al., 2014" },
+      { min: 533, max: 533, type: "Mineral", wavenumber: "533", assignment: "Estiramiento Al–O", compound: "Illita, glauconita", reference: "Tkachenko & Niedzielski, 2022" },
+      { min: 497, max: 497, type: "Mineral", wavenumber: "497", assignment: "Estiramiento Mg–O", compound: "Esmectitas con Mg, cloritas", reference: "Tkachenko & Niedzielski, 2022" },
+      { min: 470, max: 470, type: "Mineral", wavenumber: "470", assignment: "Estiramiento Fe–O", compound: "Hematita", reference: "Parikh et al., 2014" },
+      { min: 455, max: 455, type: "Mineral", wavenumber: "455", assignment: "Flexión Fe–O", compound: "Goethita", reference: "Bantignies et al., 1998" },
+      { min: 430, max: 430, type: "Mineral", wavenumber: "430", assignment: "Flexión O–Al–O", compound: "Caolinita", reference: "Dumitrescu et al., 2022" },
+      { min: 418, max: 418, type: "Mineral", wavenumber: "418", assignment: "Estiramiento Fe–O", compound: "Goethita (α-FeOOH)", reference: "Bantignies et al., 1998" }
+    ];
+
+    let currentResults = [...bands];
+
+    function renderTable(data) {
+      const tbody = document.getElementById("results-body");
+      const countEl = document.getElementById("status-count");
+      const msgEl = document.getElementById("status-msg");
+
+      tbody.innerHTML = "";
+
+      if (!data || data.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 4;
+        td.className = "empty-row";
+        td.textContent = "No se encontraron bandas con los criterios seleccionados.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        countEl.textContent = "0 coincidencias";
+        msgEl.textContent = "Ajusta el rango, el tipo o el texto de búsqueda.";
+        return;
+      }
+
+      data.forEach((b) => {
+        const tr = document.createElement("tr");
+
+        const tdWave = document.createElement("td");
+        tdWave.className = "wavenumber";
+        tdWave.textContent = b.wavenumber || (b.min === b.max ? `${b.min}` : `${b.min}–${b.max}`);
+
+        const tdAssign = document.createElement("td");
+        tdAssign.textContent = b.assignment;
+
+        const tdComp = document.createElement("td");
+        tdComp.innerHTML = `${b.compound}<div class="tag">${b.type}</div>`;
+
+        const tdRef = document.createElement("td");
+        tdRef.className = "col-ref";
+        tdRef.textContent = b.reference;
+
+        tr.appendChild(tdWave);
+        tr.appendChild(tdAssign);
+        tr.appendChild(tdComp);
+        tr.appendChild(tdRef);
+
+        tbody.appendChild(tr);
+      });
+
+      countEl.textContent = `${data.length} coincidencia${data.length !== 1 ? "s" : ""}`;
+      msgEl.textContent = "Los resultados se basan en bandas FTIR reportadas en literatura científica.";
+    }
+
+    function getRangeFilter() {
+      const minVal = document.getElementById("min").value.trim();
+      const maxVal = document.getElementById("max").value.trim();
+      let min = Number.isNaN(parseInt(minVal, 10)) ? null : parseInt(minVal, 10);
+      let max = Number.isNaN(parseInt(maxVal, 10)) ? null : parseInt(maxVal, 10);
+      if (min !== null && max !== null && max < min) {
+        const tmp = min;
+        min = max;
+        max = tmp;
+      }
+      return { min, max };
+    }
+
+    function filterData({ byRange = false, byText = false } = {}) {
+      const { min, max } = getRangeFilter();
+      const type = document.getElementById("type-filter").value;
+      const text = document.getElementById("text-query").value.trim().toLowerCase();
+
+      let filtered = [...bands];
+
+      if (byRange && (min !== null || max !== null)) {
+        filtered = filtered.filter((b) => {
+          const bMin = b.min;
+          const bMax = b.max;
+          const low = min !== null ? min : -Infinity;
+          const high = max !== null ? max : Infinity;
+          return bMax >= low && bMin <= high;
+        });
+      }
+
+      if (type !== "Todas") {
+        filtered = filtered.filter((b) => b.type === type);
+      }
+
+      if (byText && text.length > 0) {
+        filtered = filtered.filter((b) => {
+          return (
+            (b.assignment && b.assignment.toLowerCase().includes(text)) ||
+            (b.compound && b.compound.toLowerCase().includes(text)) ||
+            (b.reference && b.reference.toLowerCase().includes(text))
+          );
+        });
+      }
+
+      currentResults = filtered;
+      renderTable(currentResults);
+    }
+
+    function clearFilters() {
+      document.getElementById("min").value = "";
+      document.getElementById("max").value = "";
+      document.getElementById("type-filter").value = "Todas";
+      document.getElementById("text-query").value = "";
+      currentResults = [...bands];
+      renderTable(currentResults);
+    }
+
+    function init() {
+      const totalBadge = document.getElementById("total-bands-badge");
+      totalBadge.textContent = `${bands.length} bandas cargadas`;
+
+      renderTable(currentResults);
+
+      document.getElementById("btn-search-range").addEventListener("click", () => {
+        filterData({ byRange: true, byText: false });
+      });
+
+      document.getElementById("btn-search-text").addEventListener("click", () => {
+        filterData({ byRange: false, byText: true });
+      });
+
+      document.getElementById("btn-clear").addEventListener("click", clearFilters);
+
+      document.getElementById("text-query").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          filterData({ byRange: false, byText: true });
+        }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
